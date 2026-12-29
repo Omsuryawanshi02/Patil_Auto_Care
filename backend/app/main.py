@@ -21,6 +21,30 @@ async def lifespan(_: FastAPI):
             if "supabase_uid" not in cols:
                 with engine.begin() as conn:
                     conn.execute(text(f"ALTER TABLE {tbl} ADD COLUMN supabase_uid VARCHAR(36)"))
+    # Ensure SQLite users table CHECK constraint allows 'customer' role
+    if engine.dialect.name == "sqlite" and "users" in tables:
+        with engine.begin() as conn:
+            ddl = conn.execute(text("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'")).scalar() or ""
+            if "'customer'" not in ddl:
+                conn.execute(text("PRAGMA foreign_keys=OFF"))
+                conn.execute(text(
+                    "CREATE TABLE users_new ("
+                    "id VARCHAR(36) PRIMARY KEY, "
+                    "supabase_uid VARCHAR(36) UNIQUE, "
+                    "name VARCHAR(120) NOT NULL, "
+                    "username VARCHAR(60) NOT NULL UNIQUE, "
+                    "password_hash VARCHAR(255) NOT NULL, "
+                    "role VARCHAR(30) NOT NULL CHECK (role IN ('owner','advisor','head_mechanic','mechanic','customer')), "
+                    "is_active BOOLEAN NOT NULL DEFAULT 1, "
+                    "created_at DATETIME NOT NULL)"
+                ))
+                conn.execute(text(
+                    "INSERT INTO users_new (id, supabase_uid, name, username, password_hash, role, is_active, created_at) "
+                    "SELECT id, supabase_uid, name, username, password_hash, role, is_active, created_at FROM users"
+                ))
+                conn.execute(text("DROP TABLE users"))
+                conn.execute(text("ALTER TABLE users_new RENAME TO users"))
+                conn.execute(text("PRAGMA foreign_keys=ON"))
     with SessionLocal() as db:
         seed_database(db)
     yield

@@ -1,0 +1,599 @@
+{
+  "info": {
+    "name": "Patil Auto Care API (Phase 1 & 2)",
+    "_postman_id": "a7f2b410-1234-4a56-9876-patilautocare01",
+    "description": "Complete Postman v2.1 collection for Patil Auto Care FastAPI backend (Auth, Jobs, Extra Work, Customer Public Link, Parts, Payments/Udhaar, Loyalty, Online Booking, AI Chatbot, Owner Dashboard, Monthly Reports, Full Accounting).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000" },
+    { "key": "token", "value": "" },
+    { "key": "job_id", "value": "" },
+    { "key": "public_token", "value": "demo-pulsar-token-12345" },
+    { "key": "extra_work_id", "value": "" },
+    { "key": "part_id", "value": "" },
+    { "key": "booking_id", "value": "" },
+    { "key": "user_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Auth",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        },
+        {
+          "name": "Login (Advisor - Rekha) — Auto-saves token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('token', data.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"rekha\",\n  \"password\": \"advisor123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login (Head Mechanic - Imran) — Auto-saves token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('token', data.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"imran\",\n  \"password\": \"mech123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login (Owner - Sanjay) — Auto-saves token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('token', data.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"sanjay\",\n  \"password\": \"owner123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Register Customer (Supabase / Local) — Auto-saves token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('token', data.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Deshmukh\",\n  \"email\": \"aarav{{$timestamp}}@example.com\",\n  \"phone\": \"9800000055\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "List Staff",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/staff"
+          }
+        },
+        {
+          "name": "Create Staff (Owner)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nitin Pawar\",\n  \"username\": \"nitin\",\n  \"password\": \"mech123\",\n  \"role\": \"mechanic\"\n}"
+            },
+            "url": "{{baseUrl}}/api/staff"
+          }
+        },
+        {
+          "name": "Update Staff (Owner)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": true,\n  \"role\": \"mechanic\"\n}"
+            },
+            "url": "{{baseUrl}}/api/staff/{{user_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Vehicles & Jobs",
+      "item": [
+        {
+          "name": "Lookup Vehicle by Registration",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/vehicles/lookup?reg=MH15XX0001"
+          }
+        },
+        {
+          "name": "List Jobs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/jobs"
+          }
+        },
+        {
+          "name": "Search / Filter Jobs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/jobs?q=MH15&filter=waiting"
+          }
+        },
+        {
+          "name": "Create Job Card — Auto-saves job_id & public_token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json();",
+                  "  pm.collectionVariables.set('job_id', data.id);",
+                  "  pm.collectionVariables.set('public_token', data.public_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_name\": \"Rahul Deshmukh\",\n  \"phone\": \"9800000001\",\n  \"contact_preference\": \"whatsapp\",\n  \"registration_number\": \"MH15XX0001\",\n  \"model\": \"Activa 6G\",\n  \"kilometres\": 14800,\n  \"service_type\": \"General Service\",\n  \"complaints\": \"Engine vibration and front brake noise\",\n  \"estimated_cost\": 850,\n  \"promised_at\": \"2026-12-30T16:00:00+05:30\"\n}"
+            },
+            "url": "{{baseUrl}}/api/jobs"
+          }
+        },
+        {
+          "name": "Get Job Detail",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/jobs/{{job_id}}"
+          }
+        },
+        {
+          "name": "Assign Mechanic & Bay",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assigned_mechanic_id\": \"{{user_id}}\",\n  \"bay_number\": 2,\n  \"estimated_cost\": 900\n}"
+            },
+            "url": "{{baseUrl}}/api/jobs/{{job_id}}/assign"
+          }
+        },
+        {
+          "name": "Update Job Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in_progress\",\n  \"waiting_for_part\": false,\n  \"note\": \"Work started on bay\"\n}"
+            },
+            "url": "{{baseUrl}}/api/jobs/{{job_id}}/status"
+          }
+        },
+        {
+          "name": "Log Contact Attempt",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"outcome\": \"no_answer\",\n  \"note\": \"Called once, no response\"\n}"
+            },
+            "url": "{{baseUrl}}/api/jobs/{{job_id}}/contact-attempts"
+          }
+        },
+        {
+          "name": "Flag Dispute",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_disputed\": true,\n  \"dispute_note\": \"Customer asked about brake pad charge\"\n}"
+            },
+            "url": "{{baseUrl}}/api/jobs/{{job_id}}/dispute"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Extra Work & Customer Public Link",
+      "item": [
+        {
+          "name": "Add Extra Work — Auto-saves extra_work_id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('extra_work_id', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Front brake pad replacement\",\n  \"estimated_price\": 450\n}"
+            },
+            "url": "{{baseUrl}}/api/jobs/{{job_id}}/extra-work"
+          }
+        },
+        {
+          "name": "Record Phone Approval (Advisor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\",\n  \"method\": \"phone\"\n}"
+            },
+            "url": "{{baseUrl}}/api/extra-work/{{extra_work_id}}/decision"
+          }
+        },
+        {
+          "name": "Start Extra Work (Mechanic)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/extra-work/{{extra_work_id}}/start"
+          }
+        },
+        {
+          "name": "Customer Public Job Status",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/public/jobs/{{public_token}}"
+          }
+        },
+        {
+          "name": "Customer Public Extra Work Decision",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"approved\"\n}"
+            },
+            "url": "{{baseUrl}}/api/public/jobs/{{public_token}}/extra-work/{{extra_work_id}}/decision"
+          }
+        },
+        {
+          "name": "Customer Portal (Authenticated Customer)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/public/customer/portal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Parts & Inventory",
+      "item": [
+        {
+          "name": "List Parts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/parts"
+          }
+        },
+        {
+          "name": "Create Part (Owner)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Clutch Cable Universal\",\n  \"sku\": \"CLT-CBL-01\",\n  \"quantity\": 10,\n  \"low_stock_threshold\": 3,\n  \"unit_price\": 180\n}"
+            },
+            "url": "{{baseUrl}}/api/parts"
+          }
+        },
+        {
+          "name": "Update Part Stock (Owner)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 15\n}"
+            },
+            "url": "{{baseUrl}}/api/parts/{{part_id}}"
+          }
+        },
+        {
+          "name": "Use / Request Part on Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"part_id\": \"{{part_id}}\",\n  \"quantity_used\": 1,\n  \"note\": \"Replaced during service\"\n}"
+            },
+            "url": "{{baseUrl}}/api/jobs/{{job_id}}/parts"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Payments, Udhaar & Loyalty",
+      "item": [
+        {
+          "name": "Deliver Job & Record Payment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"final_amount\": 1300,\n  \"redeem_points\": 0,\n  \"payments\": [\n    { \"mode\": \"upi\", \"amount\": 800 },\n    { \"mode\": \"udhaar\", \"amount\": 500 }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/api/jobs/{{job_id}}/deliver"
+          }
+        },
+        {
+          "name": "List Pending Udhaar",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/payments/udhaar"
+          }
+        },
+        {
+          "name": "Settle Udhaar Balance",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"upi\",\n  \"amount\": 500\n}"
+            },
+            "url": "{{baseUrl}}/api/payments/udhaar/{{job_id}}/settle"
+          }
+        },
+        {
+          "name": "Get Customer Loyalty Balance",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/loyalty/customer?phone=9800000001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Owner Dashboard & Reports",
+      "item": [
+        {
+          "name": "Owner Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/owner/dashboard"
+          }
+        },
+        {
+          "name": "Monthly Report JSON",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/owner/reports/monthly?month=2026-12"
+          }
+        },
+        {
+          "name": "Monthly Report CSV",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/owner/reports/monthly/csv?month=2026-12"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Phase 2: Bookings, AI Chat & Accounting",
+      "item": [
+        {
+          "name": "Create Public Online Booking — Auto-saves booking_id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('booking_id', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_name\": \"Kiran Patil\",\n  \"phone\": \"9833333331\",\n  \"contact_preference\": \"whatsapp\",\n  \"registration_number\": \"MH15BK0001\",\n  \"model\": \"Activa 6G\",\n  \"service_type\": \"General Service\",\n  \"complaints\": \"Routine checkup\",\n  \"slot_at\": \"2026-12-30T11:00:00+05:30\"\n}"
+            },
+            "url": "{{baseUrl}}/api/public/bookings"
+          }
+        },
+        {
+          "name": "List Online Bookings (Advisor/Owner)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/bookings"
+          }
+        },
+        {
+          "name": "Update Booking Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"confirmed\"\n}"
+            },
+            "url": "{{baseUrl}}/api/bookings/{{booking_id}}/status"
+          }
+        },
+        {
+          "name": "Convert Booking to Job Card",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kilometres\": 12000,\n  \"estimated_cost\": 650\n}"
+            },
+            "url": "{{baseUrl}}/api/bookings/{{booking_id}}/convert"
+          }
+        },
+        {
+          "name": "AI Chatbot Assistant",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What are your workshop hours?\"\n}"
+            },
+            "url": "{{baseUrl}}/api/chat"
+          }
+        },
+        {
+          "name": "Accounting Summary (Owner)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/accounting/summary"
+          }
+        },
+        {
+          "name": "List Ledger Entries (Owner)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/accounting/ledger"
+          }
+        },
+        {
+          "name": "Add Expense / Income Entry (Owner)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"entry_type\": \"expense\",\n  \"category\": \"parts_purchase\",\n  \"amount\": 1200,\n  \"mode\": \"upi\",\n  \"description\": \"Purchased brake pads stock\"\n}"
+            },
+            "url": "{{baseUrl}}/api/accounting/ledger"
+          }
+        },
+        {
+          "name": "Export Ledger CSV (Owner)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/accounting/ledger/csv"
+          }
+        },
+        {
+          "name": "Generate GST Invoice for Job",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/accounting/invoices/{{job_id}}"
+          }
+        }
+      ]
+    }
+  ]
+}
