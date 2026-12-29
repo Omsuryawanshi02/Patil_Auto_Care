@@ -14,11 +14,13 @@ async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
     # Ensure Phase 2 column exists on pre-existing Phase 1 databases
     inspector = inspect(engine)
-    if "users" in inspector.get_table_names():
-        cols = {c["name"] for c in inspector.get_columns("users")}
-        if "supabase_uid" not in cols:
-            with engine.begin() as conn:
-                conn.execute(text("ALTER TABLE users ADD COLUMN supabase_uid VARCHAR(36)"))
+    tables = set(inspector.get_table_names())
+    for tbl in ("users", "customers"):
+        if tbl in tables:
+            cols = {c["name"] for c in inspector.get_columns(tbl)}
+            if "supabase_uid" not in cols:
+                with engine.begin() as conn:
+                    conn.execute(text(f"ALTER TABLE {tbl} ADD COLUMN supabase_uid VARCHAR(36)"))
     with SessionLocal() as db:
         seed_database(db)
     yield
