@@ -6,8 +6,23 @@ from pydantic import BaseModel, Field, field_validator
 
 # --- Auth & Staff ---
 class LoginRequest(BaseModel):
-    username: str = Field(min_length=2, max_length=60)
+    username: str = Field(min_length=2, max_length=120)
     password: str = Field(min_length=3, max_length=128)
+
+
+class RegisterRequest(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    email: str = Field(min_length=5, max_length=120)
+    phone: str = Field(min_length=10, max_length=15)
+    password: str = Field(min_length=6, max_length=128)
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, v: str) -> str:
+        digits = "".join(ch for ch in v if ch.isdigit())
+        if len(digits) != 10:
+            raise ValueError("Phone number must be 10 digits")
+        return digits
 
 
 class UserOut(BaseModel):
@@ -198,6 +213,7 @@ class PaymentItem(BaseModel):
 
 class DeliverRequest(BaseModel):
     final_amount: Decimal = Field(ge=0)
+    redeem_points: int = Field(default=0, ge=0)
     payments: list[PaymentItem] = Field(min_length=1)
 
 
@@ -273,4 +289,125 @@ class PublicJobOut(BaseModel):
     estimated_cost: Decimal
     final_amount: Decimal | None
     promised_at: datetime
+    loyalty_points: int = 0
     extra_work: list[ExtraWorkOut]
+
+
+# --- Phase 2: Online Booking ---
+class BookingCreate(BaseModel):
+    customer_name: str = Field(min_length=2, max_length=120)
+    phone: str = Field(min_length=10, max_length=15)
+    contact_preference: Literal["whatsapp", "calls_only"] = "whatsapp"
+    registration_number: str = Field(min_length=4, max_length=20)
+    model: str = Field(min_length=2, max_length=100)
+    service_type: str = Field(min_length=2, max_length=80)
+    complaints: str = Field(min_length=2)
+    slot_at: datetime
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, v: str) -> str:
+        digits = "".join(ch for ch in v if ch.isdigit())
+        if len(digits) != 10:
+            raise ValueError("Phone number must be 10 digits")
+        return digits
+
+    @field_validator("registration_number")
+    @classmethod
+    def normalize_reg(cls, v: str) -> str:
+        return v.strip().upper().replace(" ", "")
+
+
+class BookingOut(BaseModel):
+    id: str
+    booking_code: str
+    customer_name: str
+    phone: str
+    contact_preference: str
+    registration_number: str
+    model: str
+    service_type: str
+    complaints: str
+    slot_at: datetime
+    status: str
+    job_id: str | None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class BookingStatusUpdate(BaseModel):
+    status: Literal["pending", "confirmed", "cancelled"]
+
+
+class BookingConvertRequest(BaseModel):
+    kilometres: int = Field(default=0, ge=0)
+    estimated_cost: Decimal = Field(default=Decimal("500.00"), ge=0)
+
+
+# --- Phase 2: Loyalty ---
+class LoyaltyTxnOut(BaseModel):
+    id: str
+    points: int
+    txn_type: str
+    note: str | None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class LoyaltySummaryOut(BaseModel):
+    customer_id: str
+    customer_name: str
+    phone: str
+    points_balance: int
+    transactions: list[LoyaltyTxnOut]
+
+
+# --- Phase 2: AI Chatbot ---
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=1000)
+    public_token: str | None = None
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    source: str
+
+
+# --- Phase 2: Full Accounting ---
+class LedgerEntryCreate(BaseModel):
+    entry_type: Literal["income", "expense"]
+    category: str = Field(min_length=2, max_length=40)
+    amount: Decimal = Field(gt=0)
+    mode: Literal["upi", "cash", "bank"]
+    description: str = Field(min_length=2)
+    entry_date: datetime | None = None
+
+
+class LedgerEntryOut(BaseModel):
+    id: str
+    entry_type: str
+    category: str
+    amount: Decimal
+    mode: str
+    reference_id: str | None
+    description: str
+    entry_date: datetime
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class InvoiceOut(BaseModel):
+    id: str
+    job_id: str
+    invoice_number: str
+    subtotal: Decimal
+    discount_amount: Decimal
+    gst_rate: Decimal
+    gst_amount: Decimal
+    total_amount: Decimal
+    issued_at: datetime
+
+    model_config = {"from_attributes": True}

@@ -11,12 +11,17 @@ Web application for managing two-wheeler job cards, live bay status, customer ex
 
 ## Environment Variables
 
-### Backend (`backend/.env`)
-- `DATABASE_URL` — PostgreSQL connection string (or `sqlite:///./patil_auto_care.db` for local testing)
-- `JWT_SECRET` — Secret key for signing staff JWT tokens
-- `CORS_ORIGINS` — Comma-separated allowed frontend origins (e.g. `http://localhost:3000`)
+A single common `.env` file at the project root configures both the backend and frontend (copy `.env.example` to `.env`):
 
-### Frontend (`frontend/.env.local`)
+### Root (`.env`)
+- `DATABASE_URL` — PostgreSQL on Supabase connection string (or `sqlite:///./patil_auto_care.db` for local development)
+- `SUPABASE_URL` — Supabase project URL (optional until Supabase Auth is linked)
+- `SUPABASE_ANON_KEY` — Supabase anon/public key
+- `SUPABASE_SERVICE_ROLE_KEY` — Supabase service role key
+- `SUPABASE_JWT_SECRET` — Supabase JWT secret for verifying Supabase Auth tokens
+- `JWT_SECRET` — Local JWT fallback secret
+- `CORS_ORIGINS` — Comma-separated allowed frontend origins (e.g. `http://localhost:3000`)
+- `LLM_API_KEY` — Optional LLM API key for AI Chatbot (falls back to built-in workshop assistant if empty)
 - `NEXT_PUBLIC_API_URL` — Base URL of the FastAPI backend (e.g. `http://localhost:8000`)
 
 ---

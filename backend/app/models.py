@@ -26,10 +26,11 @@ def new_uuid() -> str:
 class User(Base):
     __tablename__ = "users"
     __table_args__ = (
-        CheckConstraint("role IN ('owner', 'advisor', 'head_mechanic', 'mechanic')", name="ck_users_role"),
+        CheckConstraint("role IN ('owner', 'advisor', 'head_mechanic', 'mechanic', 'customer')", name="ck_users_role"),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    supabase_uid: Mapped[str | None] = mapped_column(String(36), unique=True, nullable=True, index=True)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     username: Mapped[str] = mapped_column(String(60), unique=True, nullable=False, index=True)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -45,6 +46,7 @@ class Customer(Base):
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    supabase_uid: Mapped[str | None] = mapped_column(String(36), unique=True, nullable=True, index=True)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     phone: Mapped[str] = mapped_column(String(15), unique=True, nullable=False, index=True)
     contact_preference: Mapped[str] = mapped_column(String(20), nullable=False, default="whatsapp")
@@ -219,3 +221,80 @@ class StatusHistory(Base):
 
     job: Mapped["Job"] = relationship(back_populates="status_history")
     user: Mapped["User"] = relationship(foreign_keys=[changed_by])
+
+
+class Booking(Base):
+    __tablename__ = "bookings"
+    __table_args__ = (
+        CheckConstraint("contact_preference IN ('whatsapp', 'calls_only')", name="ck_bookings_pref"),
+        CheckConstraint("status IN ('pending', 'confirmed', 'converted', 'cancelled')", name="ck_bookings_status"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    booking_code: Mapped[str] = mapped_column(String(30), unique=True, nullable=False, index=True)
+    customer_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    phone: Mapped[str] = mapped_column(String(15), nullable=False)
+    contact_preference: Mapped[str] = mapped_column(String(20), nullable=False, default="whatsapp")
+    registration_number: Mapped[str] = mapped_column(String(20), nullable=False)
+    model: Mapped[str] = mapped_column(String(100), nullable=False)
+    service_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    complaints: Mapped[str] = mapped_column(Text, nullable=False)
+    slot_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    job_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("jobs.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class LoyaltyTransaction(Base):
+    __tablename__ = "loyalty_transactions"
+    __table_args__ = (
+        CheckConstraint("txn_type IN ('earn', 'redeem', 'adjust')", name="ck_loyalty_type"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    customer_id: Mapped[str] = mapped_column(String(36), ForeignKey("customers.id", ondelete="CASCADE"), nullable=False)
+    job_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("jobs.id", ondelete="SET NULL"), nullable=True)
+    points: Mapped[int] = mapped_column(Integer, nullable=False)
+    txn_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class LedgerEntry(Base):
+    __tablename__ = "ledger_entries"
+    __table_args__ = (
+        CheckConstraint("entry_type IN ('income', 'expense')", name="ck_ledger_type"),
+        CheckConstraint("amount > 0", name="ck_ledger_amount"),
+        CheckConstraint("mode IN ('upi', 'cash', 'bank')", name="ck_ledger_mode"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    entry_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    category: Mapped[str] = mapped_column(String(40), nullable=False)
+    amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    mode: Mapped[str] = mapped_column(String(20), nullable=False)
+    reference_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    entry_date: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+    recorded_by: Mapped[str | None] = mapped_column(String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
+class Invoice(Base):
+    __tablename__ = "invoices"
+    __table_args__ = (
+        CheckConstraint("subtotal >= 0", name="ck_invoices_sub"),
+        CheckConstraint("discount_amount >= 0", name="ck_invoices_disc"),
+        CheckConstraint("gst_amount >= 0", name="ck_invoices_gst"),
+        CheckConstraint("total_amount >= 0", name="ck_invoices_total"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    job_id: Mapped[str] = mapped_column(String(36), ForeignKey("jobs.id", ondelete="CASCADE"), unique=True, nullable=False)
+    invoice_number: Mapped[str] = mapped_column(String(30), unique=True, nullable=False)
+    subtotal: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    discount_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False, default=Decimal("0.00"))
+    gst_rate: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False, default=Decimal("18.00"))
+    gst_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    total_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    issued_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)

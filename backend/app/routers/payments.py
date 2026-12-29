@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..auth import require_roles
 from ..database import get_db
 from ..helpers import serialize_job_detail
-from ..models import Job, Payment, StatusHistory, User
+from ..models import Job, LedgerEntry, LoyaltyTransaction, Payment, StatusHistory, User
 from ..schemas import DeliverRequest, JobDetailOut, PaymentOut, UdhaarSettleRequest
 
 router = APIRouter(prefix="/api", tags=["Payments & Udhaar"])
@@ -32,6 +32,25 @@ def deliver_job(
             detail="Payment amounts must equal final amount",
         )
 
+    if payload.redeem_points > 0:
+        balance = sum(
+            t.points for t in db.query(LoyaltyTransaction).filter(LoyaltyTransaction.customer_id == job.customer_id).all()
+        )
+        if payload.redeem_points > balance:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Insufficient loyalty points for redemption",
+            )
+        db.add(
+            LoyaltyTransaction(
+                customer_id=job.customer_id,
+                job_id=job.id,
+                points=-payload.redeem_points,
+                txn_type="redeem",
+                note=f"Redeemed {payload.redeem_points} pts on {job.job_number}",
+            )
+        )
+
     now = datetime.now(timezone.utc)
     old_status = job.status
     if job.ready_at is None:
@@ -42,6 +61,7 @@ def deliver_job(
     job.waiting_for_approval = False
     job.waiting_for_part = False
 
+    collected_cash_upi = Decimal("0")
     for p in payload.payments:
         db.add(
             Payment(
@@ -51,6 +71,32 @@ def deliver_job(
                 is_settlement=False,
                 recorded_by=current_user.id,
                 paid_at=now,
+            )
+        )
+        if p.mode in ("upi", "cash"):
+            collected_cash_upi += p.amount
+            db.add(
+                LedgerEntry(
+                    entry_type="income",
+                    category="service_revenue",
+                    amount=p.amount,
+                    mode=p.mode,
+                    reference_id=job.id,
+                    description=f"Service payment for {job.job_number} ({job.vehicle.registration_number})",
+                    entry_date=now,
+                    recorded_by=current_user.id,
+                )
+            )
+
+    earned_pts = int(collected_cash_upi // Decimal("100"))
+    if earned_pts > 0:
+        db.add(
+            LoyaltyTransaction(
+                customer_id=job.customer_id,
+                job_id=job.id,
+                points=earned_pts,
+                txn_type="earn",
+                note=f"Earned on {job.job_number} (Rs.{collected_cash_upi})",
             )
         )
 
@@ -164,6 +210,28 @@ def settle_udhaar(
         recorded_by=current_user.id,
     )
     db.add(payment)
+    db.add(
+        LedgerEntry(
+            entry_type="income",
+            category="service_revenue",
+            amount=payload.amount,
+            mode=payload.mode,
+            reference_id=job.id,
+            description=f"Udhaar settlement for {job.job_number}",
+            recorded_by=current_user.id,
+        )
+    )
+    earned_pts = int(payload.amount // Decimal("100"))
+    if earned_pts > 0:
+        db.add(
+            LoyaltyTransaction(
+                customer_id=job.customer_id,
+                job_id=job.id,
+                points=earned_pts,
+                txn_type="earn",
+                note=f"Earned on udhaar settlement for {job.job_number}",
+            )
+        )
     db.commit()
     db.refresh(payment)
     return PaymentOut(

@@ -113,3 +113,58 @@ CREATE TABLE IF NOT EXISTS status_history (
     note TEXT NULL,
     changed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- ==========================================
+-- Phase 2 Tables: Booking, Loyalty, Accounting
+-- ==========================================
+
+CREATE TABLE IF NOT EXISTS bookings (
+    id VARCHAR(36) PRIMARY KEY,
+    booking_code VARCHAR(30) NOT NULL UNIQUE,
+    customer_name VARCHAR(120) NOT NULL,
+    phone VARCHAR(15) NOT NULL,
+    contact_preference VARCHAR(20) NOT NULL CHECK (contact_preference IN ('whatsapp', 'calls_only')),
+    registration_number VARCHAR(20) NOT NULL,
+    model VARCHAR(100) NOT NULL,
+    service_type VARCHAR(80) NOT NULL,
+    complaints TEXT NOT NULL,
+    slot_at TIMESTAMPTZ NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'converted', 'cancelled')),
+    job_id VARCHAR(36) NULL REFERENCES jobs(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS loyalty_transactions (
+    id VARCHAR(36) PRIMARY KEY,
+    customer_id VARCHAR(36) NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    job_id VARCHAR(36) NULL REFERENCES jobs(id) ON DELETE SET NULL,
+    points INTEGER NOT NULL,
+    txn_type VARCHAR(20) NOT NULL CHECK (txn_type IN ('earn', 'redeem', 'adjust')),
+    note TEXT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS ledger_entries (
+    id VARCHAR(36) PRIMARY KEY,
+    entry_type VARCHAR(20) NOT NULL CHECK (entry_type IN ('income', 'expense')),
+    category VARCHAR(40) NOT NULL,
+    amount NUMERIC(10, 2) NOT NULL CHECK (amount > 0),
+    mode VARCHAR(20) NOT NULL CHECK (mode IN ('upi', 'cash', 'bank')),
+    reference_id VARCHAR(36) NULL,
+    description TEXT NOT NULL,
+    entry_date TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    recorded_by VARCHAR(36) NULL REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS invoices (
+    id VARCHAR(36) PRIMARY KEY,
+    job_id VARCHAR(36) NOT NULL UNIQUE REFERENCES jobs(id) ON DELETE CASCADE,
+    invoice_number VARCHAR(30) NOT NULL UNIQUE,
+    subtotal NUMERIC(10, 2) NOT NULL CHECK (subtotal >= 0),
+    discount_amount NUMERIC(10, 2) NOT NULL DEFAULT 0 CHECK (discount_amount >= 0),
+    gst_rate NUMERIC(5, 2) NOT NULL DEFAULT 18.00,
+    gst_amount NUMERIC(10, 2) NOT NULL CHECK (gst_amount >= 0),
+    total_amount NUMERIC(10, 2) NOT NULL CHECK (total_amount >= 0),
+    issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

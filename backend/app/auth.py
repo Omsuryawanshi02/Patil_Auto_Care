@@ -4,6 +4,7 @@ import os
 from datetime import datetime, timedelta, timezone
 from typing import Callable
 
+import httpx
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -45,6 +46,70 @@ def create_access_token(user: User) -> str:
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
+def authenticate_with_supabase(email: str, password: str) -> dict | None:
+    """Authenticate user via Supabase Auth REST API when SUPABASE_URL & SUPABASE_ANON_KEY are set."""
+    settings = get_settings()
+    if not settings.supabase_enabled:
+        return None
+    url = f"{settings.supabase_url.rstrip('/')}/auth/v1/token?grant_type=password"
+    headers = {
+        "apikey": settings.supabase_anon_key,
+        "Content-Type": "application/json",
+    }
+    try:
+        resp = httpx.post(url, json={"email": email, "password": password}, headers=headers, timeout=10.0)
+        if resp.status_code != 200:
+            return None
+        return resp.json()
+    except httpx.HTTPError:
+        return None
+
+
+def signup_with_supabase(email: str, password: str, name: str) -> dict | None:
+    """Register user in Supabase Auth when SUPABASE_URL & SUPABASE_ANON_KEY are set."""
+    settings = get_settings()
+    if not settings.supabase_enabled:
+        return None
+    url = f"{settings.supabase_url.rstrip('/')}/auth/v1/signup"
+    headers = {
+        "apikey": settings.supabase_anon_key,
+        "Content-Type": "application/json",
+    }
+    try:
+        resp = httpx.post(
+            url,
+            json={"email": email, "password": password, "data": {"name": name}},
+            headers=headers,
+            timeout=10.0,
+        )
+        if resp.status_code not in (200, 201):
+            return None
+        return resp.json()
+    except httpx.HTTPError:
+        return None
+
+
+def _decode_token(token: str) -> dict:
+    settings = get_settings()
+    # Try local JWT first, then Supabase JWT secret if configured
+    secrets_to_try = [settings.jwt_secret]
+    if settings.supabase_jwt_secret:
+        secrets_to_try.append(settings.supabase_jwt_secret)
+
+    for secret in secrets_to_try:
+        try:
+            return jwt.decode(
+                token,
+                secret,
+                algorithms=[settings.jwt_algorithm],
+                options={"verify_aud": False},
+            )
+        except jwt.PyJWTError:
+            continue
+
+    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+
+
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
@@ -52,16 +117,12 @@ def get_current_user(
     if not credentials or not credentials.credentials:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required")
 
-    settings = get_settings()
-    try:
-        payload = jwt.decode(credentials.credentials, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
-        user_id = payload.get("sub")
-        if not user_id:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid authentication token")
-    except jwt.PyJWTError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+    payload = _decode_token(credentials.credentials)
+    sub = payload.get("sub")
+    if not sub:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid authentication token")
 
-    user = db.get(User, user_id)
+    user = db.get(User, sub) or db.query(User).filter(User.supabase_uid == sub).first()
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User account inactive or not found")
     return user
