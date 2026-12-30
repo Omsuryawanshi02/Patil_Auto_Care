@@ -11,7 +11,7 @@ load_dotenv(ROOT_ENV, override=True)
 class Settings(BaseSettings):
     """Application settings loaded from the single root .env file."""
 
-    database_url: str = "sqlite:///./patil_auto_care.db"
+    database_url: str = ""
     supabase_url: str = ""
     supabase_anon_key: str = ""
     supabase_service_role_key: str = ""

@@ -6,6 +6,8 @@ from .config import get_settings
 settings = get_settings()
 
 db_url = settings.database_url.strip()
+if not db_url:
+    raise RuntimeError("DATABASE_URL is not set. Configure your Supabase PostgreSQL URI in .env.")
 if db_url.startswith("postgres://"):
     db_url = db_url.replace("postgres://", "postgresql+psycopg://", 1)
 elif db_url.startswith("postgresql://"):
