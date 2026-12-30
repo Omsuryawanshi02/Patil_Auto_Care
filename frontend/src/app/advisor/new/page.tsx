@@ -92,12 +92,12 @@ export default function NewJobCardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-100">
+    <div className="min-h-screen workspace">
       <Navbar user={user} />
       <main className="max-w-2xl mx-auto p-4 sm:p-6 space-y-5">
-        <div className="flex items-center justify-between">
+        <div className="page-banner flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm">
+            <div className="w-9 h-9 rounded-xl bg-[#ff682c] text-black flex items-center justify-center shadow-sm">
               <ClipboardPlus className="w-5 h-5" />
             </div>
             <div>
@@ -107,7 +107,7 @@ export default function NewJobCardPage() {
           </div>
           <Link
             href="/advisor"
-            className="inline-flex items-center gap-1 text-sm font-medium text-neutral-600 hover:text-neutral-900"
+            className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 text-sm font-medium text-neutral-600 hover:text-neutral-900"
           >
             <ArrowLeft className="w-4 h-4" />
             Back
@@ -125,7 +125,7 @@ export default function NewJobCardPage() {
             <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600">
               Vehicle Registration Number *
             </label>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
                 required
@@ -133,12 +133,12 @@ export default function NewJobCardPage() {
                 onChange={(e) => setRegistrationNumber(e.target.value.toUpperCase())}
                 onBlur={handleLookup}
                 placeholder="e.g. MH15XX0001"
-                className="flex-1 px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm font-bold text-neutral-900 uppercase bg-white focus:ring-2 focus:ring-red-500 focus:outline-none"
+                className="min-w-0 sm:flex-1 px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm font-bold text-neutral-900 uppercase bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleLookup}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-neutral-950 hover:bg-neutral-800 text-white rounded-xl text-xs font-semibold transition"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-neutral-950 hover:bg-neutral-800 text-white rounded-xl text-xs font-semibold transition"
               >
                 <Search className="w-3.5 h-3.5" />
                 Lookup
@@ -164,7 +164,7 @@ export default function NewJobCardPage() {
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-red-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -175,7 +175,7 @@ export default function NewJobCardPage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="9800000001"
-                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-red-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -194,7 +194,7 @@ export default function NewJobCardPage() {
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
                   placeholder="e.g. Activa 6G"
-                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-red-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -205,7 +205,7 @@ export default function NewJobCardPage() {
                   min={0}
                   value={kilometres}
                   onChange={(e) => setKilometres(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-red-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -216,7 +216,7 @@ export default function NewJobCardPage() {
                 <select
                   value={serviceType}
                   onChange={(e) => setServiceType(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 bg-white focus:ring-2 focus:ring-red-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 >
                   <option value="General Service">General Service</option>
                   <option value="Oil Change">Oil Change</option>
@@ -230,7 +230,7 @@ export default function NewJobCardPage() {
                 <select
                   value={contactPreference}
                   onChange={(e) => setContactPreference(e.target.value as "whatsapp" | "calls_only")}
-                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 bg-white focus:ring-2 focus:ring-red-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 bg-white focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 >
                   <option value="whatsapp">WhatsApp</option>
                   <option value="calls_only">Calls Only</option>
@@ -246,7 +246,7 @@ export default function NewJobCardPage() {
                 value={complaints}
                 onChange={(e) => setComplaints(e.target.value)}
                 placeholder="Describe issues reported by customer..."
-                className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-red-500 focus:outline-none"
+                className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-orange-500 focus:outline-none"
               />
             </div>
 
@@ -259,7 +259,7 @@ export default function NewJobCardPage() {
                   min={0}
                   value={estimatedCost}
                   onChange={(e) => setEstimatedCost(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-red-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -269,7 +269,7 @@ export default function NewJobCardPage() {
                   required
                   value={promisedAt}
                   onChange={(e) => setPromisedAt(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-red-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:ring-2 focus:ring-orange-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -278,7 +278,7 @@ export default function NewJobCardPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-sm transition disabled:opacity-50"
+            className="w-full py-3 drive-button font-bold rounded-xl shadow-sm transition disabled:opacity-50"
           >
             {submitting ? "Creating Job Card..." : "Create Job Card"}
           </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Dial } from "@/components/Dial";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { getStoredUser } from "@/lib/api";
@@ -19,8 +20,8 @@ export default function DashboardRedirectPage() {
   }, [router]);
 
   return (
-    <main className="min-h-screen bg-neutral-100 flex items-center justify-center p-4 text-sm text-neutral-600">
-      Redirecting to your role dashboard...
+    <main className="min-h-screen workshop-bg flex gap-4 items-center justify-center p-4 text-sm text-white">
+      <Dial /> Opening your dashboard...
     </main>
   );
 }

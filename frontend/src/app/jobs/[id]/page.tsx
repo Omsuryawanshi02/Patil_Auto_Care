@@ -117,7 +117,7 @@ function JobDetailInner() {
       : "";
 
   return (
-    <div className="min-h-screen bg-neutral-100">
+    <div className="min-h-screen workspace">
       <Navbar user={user} />
       <main className="max-w-4xl mx-auto p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
@@ -225,7 +225,7 @@ function JobDetailInner() {
                   ) : (
                     <a
                       href={`tel:${job.phone}`}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold"
+                      className="px-4 py-2 drive-button rounded-lg text-sm font-semibold"
                     >
                       Call Customer (Calls Only)
                     </a>
@@ -329,7 +329,7 @@ function JobDetailInner() {
                         "Job status updated"
                       )
                     }
-                    className="px-3 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-semibold"
+                    className="px-3 py-2 drive-button rounded-lg text-sm font-semibold"
                   >
                     Update Status
                   </button>
@@ -455,7 +455,7 @@ function JobDetailInner() {
                         setEwPrice("");
                       })
                     }
-                    className="px-3 py-2 bg-red-600 text-white font-semibold rounded-lg text-sm"
+                    className="px-3 py-2 drive-button font-semibold rounded-lg text-sm"
                   >
                     + Add Extra Work
                   </button>

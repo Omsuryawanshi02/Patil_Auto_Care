@@ -1,8 +1,9 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
+import { Dial } from "@/components/Dial";
 import { useParams } from "next/navigation";
-import { AlertTriangle, Award, Check, CheckCircle2, Clock, Package, Wrench, X } from "lucide-react";
+import { AlertTriangle, Award, Check, CheckCircle2, Clock, Package, X } from "lucide-react";
 import { apiFetch, ExtraWorkItem } from "@/lib/api";
 import { ChatWidget } from "@/components/ChatWidget";
 
@@ -77,12 +78,10 @@ function CustomerTrackInner() {
   const currentStepIdx = job ? Math.max(0, STEPS.findIndex((s) => s.key === job.status)) : 0;
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-neutral-900 via-neutral-100 to-neutral-100 p-4 flex justify-center">
+    <main className="min-h-screen workshop-bg p-4 flex justify-center">
       <div className="w-full max-w-md space-y-4">
         <div className="bg-neutral-950 text-white rounded-2xl p-4 flex items-center justify-center gap-3 shadow-lg border border-neutral-800">
-          <div className="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center">
-            <Wrench className="w-5 h-5" />
-          </div>
+          <Dial />
           <div>
             <h1 className="text-base font-extrabold tracking-tight text-white">Patil Auto Care</h1>
             <p className="text-[11px] text-neutral-400">Gangapur Road, Nashik • Live Bike Status</p>

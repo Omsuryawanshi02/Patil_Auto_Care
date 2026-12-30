@@ -50,7 +50,7 @@ export function ChatWidget({ publicToken }: { publicToken?: string }) {
         <div className="w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden flex flex-col max-h-[440px]">
           <div className="bg-neutral-950 text-white px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-red-400" />
+              <MessageSquare className="w-4 h-4 text-orange-400" />
               <span className="font-bold text-sm">Patil Auto Care Assistant</span>
             </div>
             <button onClick={() => setOpen(false)} className="text-neutral-400 hover:text-white">
@@ -64,7 +64,7 @@ export function ChatWidget({ publicToken }: { publicToken?: string }) {
                 <div
                   className={`max-w-[85%] px-3 py-2 rounded-xl ${
                     m.sender === "user"
-                      ? "bg-red-600 text-white font-medium"
+                      ? "bg-[#ff682c] text-black font-medium"
                       : "bg-white border border-neutral-200 text-neutral-800"
                   }`}
                 >
@@ -80,7 +80,7 @@ export function ChatWidget({ publicToken }: { publicToken?: string }) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask a question..."
-              className="flex-1 px-3 py-2 border border-neutral-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="flex-1 px-3 py-2 border border-neutral-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-orange-500"
             />
             <button
               type="submit"
@@ -94,10 +94,10 @@ export function ChatWidget({ publicToken }: { publicToken?: string }) {
       ) : (
         <button
           onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-3 bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-xl border border-neutral-700 text-xs font-bold transition"
+          className="inline-flex items-center gap-2 px-3 sm:px-4 py-3 bg-neutral-950 hover:bg-neutral-800 text-white rounded-full shadow-xl border border-neutral-700 text-xs font-bold transition"
         >
-          <MessageSquare className="w-4 h-4 text-red-400" />
-          Ask AI Assistant
+          <MessageSquare className="w-4 h-4 text-orange-400" />
+          <span className="sr-only sm:not-sr-only">Ask AI Assistant</span>
         </button>
       )}
     </div>

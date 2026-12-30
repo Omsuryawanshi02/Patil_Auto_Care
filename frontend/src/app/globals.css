@@ -16,7 +16,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
 input,
@@ -30,4 +30,158 @@ input::placeholder,
 textarea::placeholder {
   color: #64748b;
   opacity: 1;
+}
+
+.workshop-bg {
+  background: linear-gradient(115deg, #101112ed, #101112a8), url("/service-hero.jpg") center / cover fixed #101112;
+}
+
+:focus-visible {
+  outline: 3px solid #e85b20;
+  outline-offset: 3px;
+}
+/* Workshop identity */
+:root {
+  --ignition: #ff682c;
+  --ink: #141517;
+  --panel-depth: inset 0 1px 0 #fff, 0 2px 0 #1718180b, 0 10px 24px -16px #14151745;
+}
+
+.dial {
+  display: inline-grid;
+  flex: none;
+  width: 2.6rem;
+  aspect-ratio: 1;
+  padding: 3px;
+  border-radius: 50%;
+  background: conic-gradient(#f7f7f7, #535458 20%, #ddd 42%, #454548 62%, #babac0 85%, white);
+  box-shadow: 0 3px 0 #414245, 0 5px 9px #0005;
+  transform: perspective(140px) rotateX(12deg);
+  transform-style: preserve-3d;
+}
+.dial-face {
+  position: relative;
+  border-radius: 50%;
+  border: 3px solid #17181a;
+  background: radial-gradient(circle, #202225 49%, transparent 51%),
+    conic-gradient(from 220deg, transparent 280deg, #202225 280deg),
+    repeating-conic-gradient(from 220deg, #17181a 0 15deg, transparent 15deg 20deg),
+    conic-gradient(from 220deg, #eee 200deg, var(--ignition) 200deg);
+  box-shadow: inset 0 2px 3px #0009;
+}
+.needle {
+  position: absolute;
+  width: 47%;
+  height: 3px;
+  left: 50%;
+  top: calc(50% - 1.5px);
+  transform-origin: left;
+  transform: rotate(-36deg);
+  border-radius: 100% 40% 40% 100%;
+  background: var(--ignition);
+  box-shadow: 0 0 6px #ff682ca8;
+}
+.needle::after {
+  content: "";
+  position: absolute;
+  inset: -2px auto auto -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(#fff, #999);
+}
+.hero-title { text-shadow: 0 3px 0 #0006, 0 12px 28px #0008; }
+.drive-button {
+  color: #17120e;
+  background: linear-gradient(#ff884a, var(--ignition));
+  box-shadow: inset 0 1px 0 #ffffff65, 0 3px 0 #ac390e, 0 8px 16px -7px #cb410c80;
+}
+.drive-button:hover:not(:disabled) { background: #ff9057; }
+.drive-button:active:not(:disabled) { box-shadow: inset 0 2px 4px #0003; }
+button:enabled, summary { cursor: pointer; }
+
+@media screen {
+  .workspace {
+    background: radial-gradient(ellipse at 85% 0, #ffdec559, transparent 32rem),
+      linear-gradient(#e8e7e3, #f6f5f1 28rem);
+    color: var(--ink);
+  }
+  .workspace main, .workshop-bg:has(form) { padding-bottom: 5rem; }
+  .workshop-nav {
+    background: linear-gradient(115deg, #0d0e10, #242528);
+    box-shadow: 0 4px 18px #16171824;
+  }
+  .workshop-nav [aria-current] { box-shadow: inset 0 1px #ffffff60, 0 2px 0 #ac390e; }
+  .page-banner {
+    padding: clamp(1.15rem, 3vw, 2rem);
+    border-radius: 1.25rem;
+    background: linear-gradient(105deg, #141517 20%, #141517e0 62%, #141517ab),
+      url("/service-hero.jpg") center 48% / cover;
+    box-shadow: inset 4px 0 var(--ignition), 0 8px 18px -12px #101112aa;
+    overflow-wrap: anywhere;
+  }
+  .page-banner h1, .workshop-bg h1, .workspace main h1 {
+    letter-spacing: -.04em;
+    font-weight: 850;
+    font-style: italic;
+    line-height: 1.15;
+  }
+  .workspace .page-banner h1 { color: white; font-size: clamp(1.35rem, 3vw, 2rem); }
+  .page-banner p { margin-top: .4rem; color: #ddd; font-size: .85rem; }
+  .page-banner a.text-neutral-600 { color: #ffd5bd; }
+  .page-banner .rounded-xl.bg-neutral-950 { border: 1px solid #ffffff38; }
+  .page-banner > div { min-width: 0; }
+  .page-banner > div:has(input) { flex-wrap: wrap; }
+  .workspace :is(input, select, textarea) { max-width: 100%; min-width: 0; }
+  .page-banner .w-10, .page-banner .w-9 { flex-shrink: 0; }
+  .workspace h2 { letter-spacing: -.025em; }
+  .workspace :is(.bg-white.rounded-2xl, .bg-white.shadow-sm),
+  .workshop-bg .bg-white.rounded-2xl, .service-tile {
+    box-shadow: var(--panel-depth);
+  }
+  .workshop-bg .bg-white.rounded-2xl {
+    box-shadow: inset 0 3px var(--ignition), 0 6px 0 #bbb9b4, 0 24px 55px #0006;
+  }
+  .workshop-bg .bg-neutral-950.rounded-2xl {
+    background: linear-gradient(120deg, #151619, #27282a);
+    border-color: #ffffff33;
+  }
+  .workspace thead { background: #222327; }
+  .workspace thead :is(tr,th) { background: transparent; color: #fff; }
+  .workspace tbody tr:hover { background: #fff5ee; }
+  .workspace .tabular-nums { overflow-wrap: anywhere; letter-spacing: -.03em; }
+  :is(.workspace, .workshop-bg) :is(input, textarea, select):focus {
+    border-color: #da531b;
+    box-shadow: 0 0 0 3px #ff682c30;
+  }
+  .service-tile { transform-style: preserve-3d; }
+  .service-tile svg {
+    box-sizing: content-box;
+    padding: .8rem;
+    color: var(--ignition);
+    background: linear-gradient(145deg, #333438, #101113);
+    border-radius: 1rem;
+    box-shadow: 0 4px 0 #090909, 0 10px 16px -7px #0007;
+    transform: translateZ(18px) rotate(-6deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .needle { animation: rev 1.15s ease-out; }
+  @keyframes rev {
+    from { transform: rotate(-215deg); }
+    68% { transform: rotate(6deg); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .service-tile, .workspace button.rounded-2xl, .drive-button, .dial, .needle {
+      transition: transform .24s ease, box-shadow .24s ease;
+    }
+    .service-tile:hover, .workspace button.rounded-2xl:hover {
+      transform: perspective(850px) translateY(-5px) rotateX(5deg) rotateY(-4deg);
+      box-shadow: 0 5px 0 #d7d4cf, 0 22px 32px -16px #14151755;
+    }
+    .dial:hover { transform: perspective(140px) rotateY(-18deg) scale(1.08); }
+    .dial:hover .needle { transform: rotate(10deg); }
+    .drive-button:hover:not(:disabled) { transform: translateY(-2px); }
+    .drive-button:active:not(:disabled) { transform: translateY(2px); }
+  }
 }

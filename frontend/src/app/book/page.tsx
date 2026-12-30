@@ -1,8 +1,9 @@
 "use client";
 
+import { Dial } from "@/components/Dial";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarCheck, CheckCircle2, Wrench } from "lucide-react";
+import { ArrowLeft, CalendarCheck, CheckCircle2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { ChatWidget } from "@/components/ChatWidget";
 
@@ -68,19 +69,17 @@ export default function OnlineBookingPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-neutral-900 via-neutral-100 to-neutral-100 p-4 flex justify-center">
+    <main className="min-h-screen workshop-bg p-4 flex justify-center">
       <div className="w-full max-w-lg space-y-4">
         <div className="bg-neutral-950 text-white rounded-2xl p-4 flex items-center justify-between shadow-lg border border-neutral-800">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center">
-              <Wrench className="w-5 h-5" />
-            </div>
+            <Dial />
             <div>
               <h1 className="text-base font-extrabold text-white">Patil Auto Care</h1>
               <p className="text-[11px] text-neutral-400">Online Service Booking • Tue–Sun, 9:30 AM–7:30 PM</p>
             </div>
           </div>
-          <Link href="/login" className="text-xs text-red-400 hover:underline inline-flex items-center gap-1">
+          <Link href="/login" className="text-xs text-orange-400 hover:underline inline-flex items-center gap-1">
             <ArrowLeft className="w-3.5 h-3.5" />
             Login
           </Link>
@@ -118,7 +117,7 @@ export default function OnlineBookingPage() {
         ) : (
           <form onSubmit={handleBook} className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-6 space-y-4">
             <div className="flex items-center gap-2">
-              <CalendarCheck className="w-5 h-5 text-red-600" />
+              <CalendarCheck className="w-5 h-5 text-orange-600" />
               <h2 className="text-lg font-bold text-neutral-900">Book a Service Slot</h2>
             </div>
 
@@ -226,7 +225,7 @@ export default function OnlineBookingPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-sm transition disabled:opacity-50"
+              className="w-full py-3 drive-button font-bold rounded-xl shadow-sm transition disabled:opacity-50"
             >
               {busy ? "Booking..." : "Confirm Online Booking"}
             </button>

@@ -42,17 +42,17 @@ export default function CustomerPortalPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-neutral-100">
+    <div className="min-h-screen workspace">
       <Navbar user={user} />
       <main className="max-w-4xl mx-auto p-4 sm:p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="page-banner flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold text-neutral-900">Welcome, {user?.name}</h1>
             <p className="text-xs text-neutral-500">Your bikes, online bookings &amp; loyalty rewards</p>
           </div>
           <Link
             href="/book"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-sm shadow-sm"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 drive-button font-bold rounded-xl text-sm shadow-sm"
           >
             <Plus className="w-4 h-4" />
             Book New Service
@@ -67,7 +67,7 @@ export default function CustomerPortalPage() {
             </div>
             <div className="text-xs text-neutral-500 mt-0.5">1 pt = ₹1 discount on future servicing</div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-orange-50 text-orange-700 flex items-center justify-center">
             <Award className="w-6 h-6" />
           </div>
         </div>

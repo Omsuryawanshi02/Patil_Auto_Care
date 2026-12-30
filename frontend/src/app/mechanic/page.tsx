@@ -44,10 +44,10 @@ export default function MechanicQueuePage() {
   }, [user, loadQueue]);
 
   return (
-    <div className="min-h-screen bg-neutral-100">
+    <div className="min-h-screen workspace">
       <Navbar user={user} />
       <main className="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
-        <div>
+        <div className="page-banner">
           <h1 className="text-2xl font-extrabold text-neutral-900 tracking-tight">
             Workshop &amp; Mechanic Dashboard
           </h1>
@@ -79,7 +79,7 @@ export default function MechanicQueuePage() {
                   <div className="mt-2">
                     <Link
                       href={`/jobs/${bayJob.id}`}
-                      className="font-extrabold text-sm text-neutral-900 hover:text-red-600"
+                      className="font-extrabold text-sm text-neutral-900 hover:text-orange-700"
                     >
                       {bayJob.registration_number}
                     </Link>
@@ -143,7 +143,7 @@ export default function MechanicQueuePage() {
                   </span>
                   <Link
                     href={`/jobs/${job.id}`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 drive-button font-bold rounded-lg transition"
                   >
                     <Wrench className="w-3.5 h-3.5" />
                     Manage Job

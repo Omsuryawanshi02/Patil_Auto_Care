@@ -83,10 +83,10 @@ export default function AdvisorBoardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-100">
+    <div className="min-h-screen workspace">
       <Navbar user={user} />
       <main className="max-w-5xl mx-auto p-4 sm:p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="page-banner flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold text-neutral-900 tracking-tight">Service Advisor Dashboard</h1>
             <p className="text-xs text-neutral-500 mt-0.5">
@@ -95,7 +95,7 @@ export default function AdvisorBoardPage() {
           </div>
           <Link
             href="/advisor/new"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-sm shadow-sm transition"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 drive-button font-bold rounded-xl text-sm shadow-sm transition"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             New Job Card
@@ -162,7 +162,7 @@ export default function AdvisorBoardPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by reg no (MH15...), phone, name, or job #"
-              className="w-full pl-10 pr-3 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full pl-10 pr-3 py-2.5 border border-neutral-300 rounded-xl text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
             />
           </div>
           <div className="flex flex-wrap gap-2">
@@ -210,7 +210,7 @@ export default function AdvisorBoardPage() {
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <Link href={`/jobs/${job.id}`} className="text-xs font-bold text-neutral-600 hover:text-red-600 hover:underline">
+                    <Link href={`/jobs/${job.id}`} className="text-xs font-bold text-neutral-600 hover:text-orange-700 hover:underline">
                       {job.job_number}
                     </Link>
                     <div className="text-base font-bold text-neutral-900 mt-0.5">
@@ -258,7 +258,7 @@ export default function AdvisorBoardPage() {
                     {job.status === "ready" && job.contact_preference === "calls_only" && (
                       <a
                         href={`tel:${job.phone}`}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 drive-button rounded-lg font-semibold transition"
                       >
                         <Phone className="w-3.5 h-3.5" />
                         Call

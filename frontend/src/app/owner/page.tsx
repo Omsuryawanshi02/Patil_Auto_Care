@@ -142,10 +142,10 @@ export default function OwnerDashboardPage() {
     : [];
 
   return (
-    <div className="min-h-screen bg-neutral-100">
+    <div className="min-h-screen workspace">
       <Navbar user={user} />
       <main className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="page-banner flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold text-neutral-900 tracking-tight">Owner Dashboard</h1>
             <p className="text-xs text-neutral-500 mt-0.5">
@@ -156,7 +156,7 @@ export default function OwnerDashboardPage() {
             href="/owner/reports"
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-neutral-950 hover:bg-neutral-800 text-white rounded-xl text-sm font-semibold shadow-sm transition"
           >
-            <BarChart3 className="w-4 h-4 text-red-400" />
+            <BarChart3 className="w-4 h-4 text-orange-400" />
             Monthly Report &amp; CSV
           </Link>
         </div>

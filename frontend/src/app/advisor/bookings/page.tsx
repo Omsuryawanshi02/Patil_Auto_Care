@@ -62,11 +62,11 @@ export default function AdvisorBookingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-100">
+    <div className="min-h-screen workspace">
       <Navbar user={user} />
       <main className="max-w-5xl mx-auto p-4 sm:p-6 space-y-5">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm">
+        <div className="page-banner flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#ff682c] text-black flex items-center justify-center shadow-sm">
             <CalendarCheck className="w-5 h-5" />
           </div>
           <div>
@@ -111,7 +111,7 @@ export default function AdvisorBookingsPage() {
                     {b.status === "pending" && (
                       <button
                         onClick={() => setStatus(b.id, "confirmed")}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-semibold"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 drive-button rounded-lg text-xs font-semibold"
                       >
                         <Check className="w-3.5 h-3.5" /> Confirm
                       </button>

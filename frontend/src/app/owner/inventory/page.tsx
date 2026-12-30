@@ -68,11 +68,11 @@ export default function InventoryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-100">
+    <div className="min-h-screen workspace">
       <Navbar user={user} />
       <main className="max-w-5xl mx-auto p-4 sm:p-6 space-y-5">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-neutral-950 text-red-500 flex items-center justify-center shadow-sm">
+        <div className="page-banner flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-neutral-950 text-orange-400 flex items-center justify-center shadow-sm">
             <Package className="w-5 h-5" />
           </div>
           <div>
@@ -135,7 +135,7 @@ export default function InventoryPage() {
               </label>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-sm transition"
+                className="inline-flex items-center gap-1.5 px-4 py-2 drive-button font-bold rounded-xl text-sm transition"
               >
                 <Plus className="w-4 h-4" />
                 Add Part

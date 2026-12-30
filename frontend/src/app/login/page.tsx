@@ -1,9 +1,9 @@
 "use client";
 
+import { Dial } from "@/components/Dial";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Wrench } from "lucide-react";
 import { apiFetch, getStoredUser, setAuth, UserInfo } from "@/lib/api";
 
 export default function LoginPage() {
@@ -86,12 +86,10 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-neutral-50 flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-white rounded-2xl border border-neutral-200 shadow-sm p-6 sm:p-7 space-y-6">
+    <main className="min-h-screen workshop-bg flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-sm bg-white rounded-2xl border border-neutral-200 shadow-2xl p-6 sm:p-7 space-y-6">
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center">
-            <Wrench className="w-5 h-5" />
-          </div>
+          <Dial />
           <h1 className="text-xl font-bold text-neutral-950">Patil Auto Care</h1>
           <p className="text-xs text-neutral-500">
             {mode === "signin" ? "Sign in to continue" : "Create your customer account"}
@@ -162,7 +160,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 bg-neutral-950 hover:bg-neutral-800 text-white text-sm font-semibold rounded-xl transition disabled:opacity-50"
+              className="w-full py-2.5 drive-button text-sm font-semibold rounded-xl transition disabled:opacity-50"
             >
               {loading ? "Signing in..." : "Sign In"}
             </button>
@@ -217,7 +215,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition disabled:opacity-50"
+              className="w-full py-2.5 drive-button text-sm font-semibold rounded-xl transition disabled:opacity-50"
             >
               {loading ? "Creating account..." : "Create Account"}
             </button>
@@ -225,7 +223,7 @@ export default function LoginPage() {
         )}
       </div>
 
-      <Link href="/" className="mt-5 text-xs text-neutral-500 hover:text-neutral-900 transition">
+      <Link href="/" className="mt-5 text-sm text-white hover:text-orange-400 transition">
         ← Back to Home
       </Link>
     </main>
