@@ -44,25 +44,6 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white text-neutral-900 flex flex-col selection:bg-red-600 selection:text-white">
-      {/* Top Info Bar (Mathew's Cars style) */}
-      <div className="bg-neutral-950 text-neutral-300 text-xs border-b border-neutral-800">
-        <div className="max-w-6xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-red-500" />
-              Gangapur Road, Nashik
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-red-500" />
-              Tue – Sun: 9:30 AM – 7:30 PM (Closed Mon)
-            </span>
-          </div>
-          <Link href="/login" className="text-neutral-200 hover:text-red-400 font-semibold transition">
-            Customer &amp; Staff Login →
-          </Link>
-        </div>
-      </div>
-
       {/* Main Sticky Header */}
       <header className="bg-white/95 backdrop-blur-md border-b border-neutral-200 sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
