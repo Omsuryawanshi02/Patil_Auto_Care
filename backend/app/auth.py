@@ -89,6 +89,26 @@ def signup_with_supabase(email: str, password: str, name: str) -> dict | None:
         return None
 
 
+def verify_supabase_token(token: str) -> dict | None:
+    """Verify a Supabase Auth access token via /auth/v1/user (works without SUPABASE_JWT_SECRET)."""
+    settings = get_settings()
+    if not settings.supabase_enabled:
+        return None
+    url = f"{settings.supabase_url.rstrip('/')}/auth/v1/user"
+    headers = {
+        "apikey": settings.supabase_anon_key,
+        "Authorization": f"Bearer {token}",
+    }
+    try:
+        resp = httpx.get(url, headers=headers, timeout=10.0)
+        if resp.status_code != 200:
+            return None
+        data = resp.json()
+        return {"sub": data.get("id"), "email": data.get("email")}
+    except httpx.HTTPError:
+        return None
+
+
 def _decode_token(token: str) -> dict:
     settings = get_settings()
     # Try local JWT first, then Supabase JWT secret if configured
@@ -107,6 +127,11 @@ def _decode_token(token: str) -> dict:
         except jwt.PyJWTError:
             continue
 
+    # Fallback: verify directly with Supabase Auth /auth/v1/user
+    sb_payload = verify_supabase_token(token)
+    if sb_payload and sb_payload.get("sub"):
+        return sb_payload
+
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
 
 
@@ -123,6 +148,11 @@ def get_current_user(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid authentication token")
 
     user = db.get(User, sub) or db.query(User).filter(User.supabase_uid == sub).first()
+    if not user and payload.get("email"):
+        user = db.query(User).filter(User.username == str(payload["email"]).strip().lower()).first()
+        if user and not user.supabase_uid:
+            user.supabase_uid = sub
+            db.commit()
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User account inactive or not found")
     return user

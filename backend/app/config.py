@@ -1,8 +1,11 @@
 from functools import lru_cache
 from pathlib import Path
+from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
+# Ensure root .env overrides any stale shell environment variables
+load_dotenv(ROOT_ENV, override=True)
 
 
 class Settings(BaseSettings):

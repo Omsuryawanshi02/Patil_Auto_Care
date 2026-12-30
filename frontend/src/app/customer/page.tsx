@@ -34,7 +34,11 @@ export default function CustomerPortalPage() {
       return;
     }
     setUser(u);
-    apiFetch<PortalData>("/api/public/customer/portal").then(setData).catch(() => {});
+    apiFetch<PortalData>("/api/public/customer/portal")
+      .then(setData)
+      .catch((err) => {
+        if (err?.status === 401) router.push("/login");
+      });
   }, [router]);
 
   return (
